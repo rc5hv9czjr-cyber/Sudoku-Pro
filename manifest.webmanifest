@@ -1,0 +1,17 @@
+{
+  "id": "./",
+  "name": "Sudoku Pro",
+  "short_name": "Sudoku Pro",
+  "lang": "de",
+  "description": "Vier Schwierigkeitsstufen und ein neues Tagesrätsel. Offline und werbefrei.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f8f7ef",
+  "theme_color": "#f8f7ef",
+  "icons": [
+    {"src":"./icon-192.png","sizes":"192x192","type":"image/png","purpose":"any"},
+    {"src":"./icon-512.png","sizes":"512x512","type":"image/png","purpose":"any"},
+    {"src":"./icon-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}
+  ]
+}

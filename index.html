@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#f8f7ef">
+<meta name="color-scheme" content="light dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Sudoku Pro">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="description" content="Sudoku Pro – vier Stufen, tägliche Rätsel und Tipps. Offline spielen, ganz ohne Werbung.">
+<title>Sudoku Pro</title>
+<script>
+/* Theme vor dem ersten Paint setzen (kein Aufblitzen) */
+try {
+  var _s = JSON.parse(localStorage.getItem('sudoku_pro_v5_settings') || 'null');
+  var _d = _s && typeof _s.dark === 'boolean' ? _s.dark : (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
+  document.documentElement.setAttribute('data-theme', _d ? 'dark' : 'light');
+  if (_s && _s.animations === false) document.documentElement.classList.add('no-anim');
+} catch (e) {}
+</script>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="./logo.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<div class="app" id="app">
+<header>
+  <div class="brand"><svg viewBox="0 0 33 33" fill="currentColor" aria-hidden="true"><rect x="0" y="0" width="9" height="9" rx="2.4" /><rect x="12" y="0" width="9" height="9" rx="2.4" /><circle cx="28.5" cy="4.5" r="4.5" fill="#e16b50"/><rect x="0" y="12" width="9" height="9" rx="2.4" /><rect x="24" y="12" width="9" height="9" rx="2.4" /><rect x="0" y="24" width="9" height="9" rx="2.4" /><rect x="12" y="24" width="9" height="9" rx="2.4" /><rect x="24" y="24" width="9" height="9" rx="2.4" /></svg>Sudoku <span>PRO</span></div>
+  <nav aria-label="Spielmenü">
+    <button id="dailyBtn" aria-label="Tagesrätsel"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-12 5 2 2 4-4"/></svg><span id="dailyLabel">Tagesrätsel</span></button>
+    <button id="statsBtn" aria-label="Statistik und Erfolge" title="Statistik und Erfolge"><svg class="chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V11M12 20V4M20 20v-6"/></svg><span>Statistik</span></button>
+    <i></i>
+    <button class="icon-btn" id="themeBtn" aria-label="Design wechseln"><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 13A9 9 0 1 1 11 3a7.5 7.5 0 0 0 10 10Z"/></svg><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg></button>
+    <button class="icon-btn" id="settingsBtn" type="button" title="Einstellungen" aria-label="Einstellungen">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+      </button>
+  </nav>
+</header>
+<main>
+ <section class="play" aria-label="Sudoku">
+  <div class="hud">
+   <button id="modeBtn" aria-haspopup="dialog" aria-label="Schwierigkeit wählen"><svg class="bars" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20v-4m5 4v-9m5 9V7m5 13V3" stroke-width="3"/></svg><span id="modeBadge">Mittel</span><svg class="down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+   <div class="hearts" id="hearts" role="img" aria-label="3 Leben"><svg class="heart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="currentColor" stroke="none" d="M12 21C10 19.7 1.5 14.2 1.5 8.4 1.5 2.7 8.3.7 12 5.5 15.7.7 22.5 2.7 22.5 8.4 22.5 14.2 14 19.7 12 21Z"/></svg><svg class="heart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="currentColor" stroke="none" d="M12 21C10 19.7 1.5 14.2 1.5 8.4 1.5 2.7 8.3.7 12 5.5 15.7.7 22.5 2.7 22.5 8.4 22.5 14.2 14 19.7 12 21Z"/></svg><svg class="heart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="currentColor" stroke="none" d="M12 21C10 19.7 1.5 14.2 1.5 8.4 1.5 2.7 8.3.7 12 5.5 15.7.7 22.5 2.7 22.5 8.4 22.5 14.2 14 19.7 12 21Z"/></svg></div>
+   <div class="time"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.3"/><path d="M12 6.5V12l3.4 2"/></svg><span id="timer">00:00</span><button class="icon-btn" id="pauseBtn" aria-label="Pause" aria-pressed="false"></button></div>
+  </div>
+  <div class="board-wrap" id="boardWrap">
+        <div class="board" id="board" role="grid" aria-label="Sudoku-Spielfeld" tabindex="0"></div>
+        <div class="grid-lines" aria-hidden="true"><span class="v v1"></span><span class="v v2"></span><span class="h h1"></span><span class="h h2"></span></div>
+        <div class="board-cover" id="boardPause" role="button" tabindex="-1" aria-label="Fortsetzen">
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="7 4 20 12 7 20"/></svg>
+          <span>Pausiert</span><small>Tippen zum Fortsetzen</small>
+        </div>
+        <div class="board-cover" id="boardLoading" aria-live="polite">
+          <div class="spinner" aria-hidden="true"></div><span>Erzeuge Rätsel…</span><small id="loadingSub">Eindeutige Lösung wird geprüft</small>
+        </div>
+      </div>
+    
+ </section>
+ <section class="side" aria-label="Spielsteuerung">
+   <div class="summary">
+    <div class="points"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v7a5 5 0 0 1-10 0V4z M17 6h4v2a4 4 0 0 1-4 4M7 6H3v2a4 4 0 0 0 4 4"/></svg>Punkte <strong id="scoreVal">0</strong></div>
+    <div class="progress"><div id="progressFill"></div></div>
+    <div class="amount">Fortschritt <strong id="progressVal">0/81</strong></div>
+   </div>
+   <div class="numpad" id="numpad" aria-label="Zahlen"></div>
+   <div class="tools wbox" role="toolbar" aria-label="Werkzeuge">
+        <button class="tool" id="undoBtn" type="button" title="Rückgängig (Z)" aria-label="Rückgängig">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-15.4-6.4L3 13"/></svg><span class="t">Zurück</span>
+        </button>
+        <button class="tool" id="redoBtn" type="button" title="Wiederholen (Y)" aria-label="Wiederholen">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 7v6h-6"/><path d="M3 17a9 9 0 0 1 15.4-6.4L21 13"/></svg><span class="t">Wiederholen</span>
+        </button>
+        <button class="tool" id="eraseBtn" type="button" title="Zelle löschen (Entf)" aria-label="Zelle löschen">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 20H8l-5-5a2 2 0 0 1 0-2.8L12.2 3a2 2 0 0 1 2.8 0l5 5a2 2 0 0 1 0 2.8L11 20"/><path d="m7 9 8 8"/></svg><span class="t">Löschen</span>
+        </button>
+        <button class="tool" id="notesBtn" type="button" title="Notizmodus (N)" aria-label="Notizmodus" aria-pressed="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg><span class="t">Notizen</span><span class="state" id="notesState">AUS</span>
+        </button>
+        <button class="tool" id="fillBtn" type="button" title="Notizen füllen (A)" aria-label="Notizen füllen">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 8h.01M12 8h.01M16 8h.01M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01"/></svg><span class="t">Auto</span>
+        </button>
+        <button class="tool" id="hintBtn" type="button" title="Tipp (H)" aria-label="Tipp">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.3h6c0-1 .4-1.8 1-2.3A7 7 0 0 0 12 2z"/></svg><span class="t">Tipp</span><span class="cnt" id="hintsLeft">3</span>
+        </button>
+      </div>
+      
+   <button class="btn btn-primary" id="newGameBtn"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg>Neues Spiel</button>
+ </section>
+</main>
+</div>
+<div class="sheet" id="levelSheet" role="dialog" aria-modal="true" aria-labelledby="levelTitle">
+ <h2 id="levelTitle">Neues Spiel <button class="close-x" data-close aria-label="Schließen">✕</button></h2>
+ <p id="levelInfo">Wähle die Schwierigkeit.</p>
+ <div id="levels"></div>
+ <button class="btn" id="backClassic">Klassisches Spiel fortsetzen</button>
+</div>
+<div class="toasts" id="toasts"></div>
+<div class="sr-only" id="livePolite" aria-live="polite" aria-atomic="true"></div>
+<div class="sr-only" id="liveAlert" aria-live="assertive" aria-atomic="true"></div>
+<canvas id="fx" aria-hidden="true"></canvas>
+<div class="scrim" id="scrim"></div>
+
+<!-- Ergebnis -->
+<div class="sheet" id="resultSheet" role="dialog" aria-modal="true" aria-labelledby="resultTitle">
+  <h2 id="resultTitle">Gelöst!</h2>
+  <div class="result-score" id="resultScore"></div>
+  <div class="chips" id="resultChips"></div>
+  <p id="resultMessage" style="text-align:center"></p>
+  <div class="new-ach" id="resultAch"></div>
+  <div class="actions">
+    <button class="btn" id="shareBtn" type="button">Ergebnis teilen</button>
+    <button class="btn" id="resultDailyBtn" type="button">Tagesrätsel</button>
+    <button class="btn btn-primary" id="playAgainBtn" type="button">Neues Spiel</button>
+  </div>
+  <div class="actions" style="margin-top:8px"><button class="btn" id="resultCloseBtn" type="button">Brett ansehen</button></div>
+</div>
+
+<!-- Bestätigen -->
+<div class="sheet" id="confirmSheet" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmMessage">
+  <h2 id="confirmTitle">Bestätigen</h2>
+  <p id="confirmMessage"></p>
+  <div class="actions">
+    <button class="btn" id="confirmCancelBtn" type="button">Abbrechen</button>
+    <button class="btn btn-primary" id="confirmOkBtn" type="button">Ja</button>
+  </div>
+</div>
+
+<!-- Teilen-Fallback -->
+<div class="sheet" id="copySheet" role="dialog" aria-modal="true" aria-labelledby="copyTitle">
+  <h2 id="copyTitle">Ergebnis kopieren <button class="close-x" type="button" data-close aria-label="Schließen">✕</button></h2>
+  <p>Kopieren ist hier nicht erlaubt. Der Text ist markiert – einfach lange drücken bzw. Strg+C und kopieren.</p>
+  <textarea class="share-text" id="copyText" readonly aria-label="Ergebnistext"></textarea>
+  <div class="actions"><button class="btn btn-primary" type="button" data-close>Fertig</button></div>
+</div>
+
+<!-- Einstellungen -->
+<div class="sheet" id="settingsSheet" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+  <h2 id="settingsTitle">Einstellungen <button class="close-x" type="button" data-close aria-label="Schließen">✕</button></h2>
+  <div id="settingsList"></div>
+  <details><summary>Spielregeln und Bedienung</summary>
+<p>In jeder Zeile, Spalte und jedem 3×3-Block darf jede Zahl von 1 bis 9 genau einmal vorkommen. Wähle ein freies Feld und dann die Zahl. Jeder Fehler kostet ein Herz, auch wenn du ihn rückgängig machst.</p>
+<p>Tippe zweimal auf ein Feld, um den Notizmodus umzuschalten. „Auto“ trägt alle möglichen Notizen ein. Halte eine Ziffer auf dem Zahlenblock gedrückt, um sie im ganzen Rätsel zu markieren. Wiederhole die Geste zum Aufheben.</p>
+<p>„Tipp“ zeigt zuerst eine passende Stelle. Ein zweites Tippen setzt die Zahl ein und verbraucht einen Tipp. Die Punktzahl sinkt mit der Zeit, Fehlern und eingesetzten Tipps.</p>
+<p>Das Tagesrätsel hat einen eigenen Spielstand. Über „Klassisch“ kehrst du zum freien Spiel zurück.</p></details>
+<details><summary>Tastatur</summary>
+  <div class="kbd">
+    <kbd>← ↑ → ↓</kbd><span>Zelle wählen</span>
+    <kbd>1–9</kbd><span>Zahl setzen</span>
+    <kbd>Entf</kbd><span>Zelle löschen</span>
+    <kbd>N</kbd><span>Notizmodus</span>
+    <kbd>A</kbd><span>Notizen füllen</span>
+    <kbd>H</kbd><span>Tipp</span>
+    <kbd>Z / Y</kbd><span>Rückgängig / Wiederholen</span>
+    <kbd>P</kbd><span>Pause</span>
+    <kbd>Esc</kbd><span>Fenster schließen</span>
+  </div>
+  </details>
+  <details><summary>Auf dem iPhone installieren</summary><p>Öffne die Website in Safari und wähle „Teilen“, dann „Zum Home-Bildschirm“. Aktiviere „Als Web-App öffnen“, falls angezeigt, und tippe auf „Hinzufügen“. Öffne die App zunächst mit Internetverbindung, bis unten „Offline bereit“ steht.</p></details>
+  <div class="actions"><button class="btn" id="openStatsFromSettings" type="button">Statistik &amp; Erfolge</button>
+  <button class="btn" id="resetStatsBtn" type="button" style="color:var(--error-text)">Statistik zurücksetzen</button></div>
+  <div class="meta" id="metaInfo">Sudoku Pro</div>
+</div>
+
+<!-- Statistik -->
+<div class="sheet" id="statsSheet" role="dialog" aria-modal="true" aria-labelledby="statsTitle">
+  <h2 id="statsTitle">Statistik <button class="close-x" type="button" data-close aria-label="Schließen">✕</button></h2>
+  <div class="daily-status" id="dailyStatus"></div>
+  <h3>Übersicht</h3>
+  <div class="tiles" id="statTiles"></div>
+  <h3>Bestzeiten</h3>
+  <div class="best-list" id="bestList"></div>
+  <h3>Kalender</h3>
+  <div class="cal-head"><button type="button" id="calPrev" aria-label="Vorheriger Monat">‹</button><span id="calTitle"></span><button type="button" id="calNext" aria-label="Nächster Monat">›</button></div>
+  <div class="cal" id="calendar"></div>
+  <div class="legend"><span><i style="background:color-mix(in srgb,var(--primary) 35%,transparent)"></i>Sieg</span><span><i style="background:linear-gradient(135deg,var(--gold),#F97316)"></i>Tagesrätsel gelöst</span><span><i style="box-shadow:inset 0 0 0 2px var(--primary)"></i>Heute</span></div>
+  <h3 id="achTitle">Erfolge</h3>
+  <div class="ach-grid" id="achGrid"></div>
+</div>
+
+<script src="./app.js"></script>
+</body>
+</html>
